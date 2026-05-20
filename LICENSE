@@ -1,50 +1,37 @@
-ReadyMail Custom License
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
 
 Copyright (c) 2026 Suwatchai K. <suwatchai@outlook.com>
 
-TERMS AND CONDITIONS
+This work is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License.
+To view a copy of this license, visit https://creativecommons.org/licenses/by-nc/4.0/ or send a letter to:
+Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
 
-1. DEFINITIONS
+You are free to:
+- Share — copy and redistribute the material in any medium or format
+- Adapt — remix, transform, and build upon the material
 
-   "Software" means the ReadyMail source code, documentation, and associated files.
-   "Commercial Use" means any use of the Software, including modified versions, intended
-   for or resulting in commercial advantage or monetary compensation.
-   "Non-Commercial Use" means personal, educational, research, or open-source use where
-   no commercial advantage or monetary compensation is involved.
+Under the following terms:
+- Attribution — You must give appropriate credit, provide a link to the license, and indicate if changes were made.
+- NonCommercial — You may not use the material for commercial purposes.
 
-2. NON-COMMERCIAL USE — FREE OF CHARGE
+No additional restrictions:
+You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
 
-   Permission is granted, free of charge, to any person obtaining a copy of this Software
-   to use, copy, modify, merge, and distribute the Software or modified versions thereof,
-   subject to the following conditions:
+DISCLAIMER
 
-   a) This license notice and copyright must be included in all copies or substantial
-      portions of the Software.
-   b) The Software or any modified version may not be used for Commercial Use without
-      a valid Commercial License (see Section 3).
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
-3. COMMERCIAL USE — LICENSE REQUIRED
+COMMERCIAL USE NOTICE
 
-   Any Commercial Use of this Software, including modified or derived versions, requires
-   a Commercial License obtained by sponsoring the author via GitHub Sponsors:
+Commercial use of this software is not permitted under the CC BY-NC 4.0 license. If you
+wish to use this software in a commercial product or service, please contact the author
+for a separate commercial license.
 
-      https://github.com/sponsors/mobizt
-
-   A one-time payment of USD 25 grants a perpetual, non-exclusive, non-transferable
-   Commercial License for a single organization or individual to use the Software in
-   commercial products or services.
-
-4. RESTRICTIONS
-
-   a) You may not sublicense, sell, or transfer the Commercial License to any third party.
-   b) Modified versions distributed publicly must retain this license and may not be
-      relicensed under terms that permit Commercial Use without a valid Commercial License.
-   c) Use of the Software in a commercial product without a valid Commercial License
-      constitutes copyright infringement.
-
-5. DISCLAIMER
-
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-   PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
-   ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+A one-time commercial license fee of USD 25 is required. Payment may be made via GitHub
+Sponsors or Buy Me a Coffee. After payment, please notify the author at
+k_suwatchai@hotmail.com with your payment confirmation details.
