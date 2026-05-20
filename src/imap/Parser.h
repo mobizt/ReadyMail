@@ -5,6 +5,9 @@
  */
 
 // Regex free, direct IMAP response parser.
+// Changelog
+// 5/20/2026  - Prevent header's index out of bound in parseEnvelope
+
 #ifndef IMAP_PARSER_H
 #define IMAP_PARSER_H
 #if defined(ENABLE_IMAP)
@@ -25,12 +28,18 @@ namespace ReadyMailIMAP
 
         bool next(const String &line, char terminator, int &index, int lastIndex)
         {
+            int len = line.length();
+            if (index >= len)
+                return false;
+
             // Skip any escape sequence
             if (line[index] == '\\')
                 index += 2;
 
-            bool ret = index < lastIndex && line[index] != terminator;
-            return ret && index < lastIndex;
+            if (index >= len)
+                return false;
+
+            return index < lastIndex && line[index] != terminator;
         }
 
         void skip(const String &line, char terminator, int &index, int lastIndex)
@@ -43,7 +52,7 @@ namespace ReadyMailIMAP
         {
             beginIndex = beginToken.length() && line.indexOf(beginToken) > -1 ? line.indexOf(beginToken) + beginToken.length() : 0;
 
-            while (line[beginIndex] == ' ') // skip sp
+            while (beginIndex < (int)line.length() && line[beginIndex] == ' ') // skip sp
                 beginIndex++;
 
             if (beginToken[beginToken.length() - 1] == '(')
@@ -52,15 +61,19 @@ namespace ReadyMailIMAP
                 skipL(line, lastIndex, line.length() - 1);
             }
             else
-                lastIndex = line.lastIndexOf(lastToken) > -1 ? line.lastIndexOf(lastToken) : line.length();
+                lastIndex = line.lastIndexOf(lastToken) > -1 ? line.lastIndexOf(lastToken) : ((int)line.length() - 1);
         }
 
         void skipL(const String &line, int &index, int lastIndex)
         {
             int list_count = 1;
+            int len = line.length();
             while (list_count > 0 && index < lastIndex)
             {
                 index++;
+                if (index >= len)
+                    break;
+
                 if (line[index] == '(')
                     list_count++;
                 else if (line[index] == ')')
@@ -111,7 +124,11 @@ namespace ReadyMailIMAP
         String nextToken(const String &line, int &i, int lastIndex)
         {
             int pos1 = -1, pos2 = -1;
-            while (i <= lastIndex)
+            int len = line.length();
+            if (lastIndex >= len)
+                lastIndex = len > 0 ? len - 1 : -1;
+
+            while (i <= lastIndex && i < len)
             {
                 sys_yield();
 
@@ -123,11 +140,11 @@ namespace ReadyMailIMAP
                         pos1 = i;
 
                     if (i == lastIndex && pos1 != -1 && pos2 == -1)
-                        pos2 = (line[i - 1] == ')') ? i - 1 : i;
+                        pos2 = (i > 0 && line[i - 1] == ')') ? i - 1 : i;
                     else if (line[i] == '(')
                     {
                         skipL(line, i, lastIndex);
-                        if (line[i + 1] == '(')
+                        if (i + 1 < len && line[i + 1] == '(')
                             pos2 = i + 1;
                         else
                         {
@@ -140,12 +157,12 @@ namespace ReadyMailIMAP
                         i++;
                         skip(line, '"', i, lastIndex);
                         skip(line, ' ', i, lastIndex);
-                        pos2 = line[i] == ')' ? i - 1 : i;
+                        pos2 = (i < len && line[i] == ')') ? i - 1 : i;
                     }
                 }
                 i++;
                 if (pos1 > -1 && pos2 > -1)
-                    return line.substring(pos1 + (line[pos1] == '"' ? 1 : 0), pos2 - (line[pos2 - 1] == '"' ? 1 : 0));
+                    return line.substring(pos1 + (line[pos1] == '"' ? 1 : 0), pos2 - ((pos2 > 0 && line[pos2 - 1] == '"') ? 1 : 0));
             }
             return String();
         }
@@ -773,7 +790,15 @@ namespace ReadyMailIMAP
                             if (token != "NIL")
                             {
                                 decodeString(token);
-                                header[header_index] = token;
+                                if (imap_envelpe_max_type > header_index)
+                                    header[header_index] = token;
+                                else
+                                {
+#if defined(ENABLE_DEBUG)
+                                    // We have more fields than expected, just ignore the extra fields but increase the header_index to avoid overwrite the previous fields
+                                    IMAPBase::setDebug(imap_ctx, "Unexpected envelope field: " + token, true);
+#endif
+                                }
                             }
                             header_index++;
                         }
@@ -781,17 +806,39 @@ namespace ReadyMailIMAP
                         {
                             if (addr_index == 0 && token != "NIL")
                                 decodeString(token);
-                            addr_struct[addr_index] = token;
-                            addr_index++;
+                            if (addr_index < 4)
+                            {
+                                addr_struct[addr_index] = token;
+                                addr_index++;
+                            }
+                            else
+                            {
+#if defined(ENABLE_DEBUG)
+                                // We have more fields than expected, just ignore the extra fields but increase the addr_index to avoid overwrite the previous fields
+                                IMAPBase::setDebug(imap_ctx, "Unexpected envelope address field: " + token, true);
+#endif
+                            }
 
                             if (addr_index == 4 && addr_struct[2] != "NIL" && addr_struct[3] != "NIL")
                             {
                                 String buf;
                                 addr_struct[0].replace("\\\"", "\"");
                                 rd_print_to(buf, 200, "%s%s<%s@%s>", addr_struct[0] != "NIL" ? addr_struct[0].c_str() : "", addr_struct[0] != "NIL" ? " " : "", addr_struct[2].c_str(), addr_struct[3].c_str());
-                                if (header[header_index].length())
-                                    header[header_index] += ", ";
-                                header[header_index] += buf;
+
+                                if (imap_envelpe_max_type > header_index)
+                                {
+                                    if (header[header_index].length())
+                                        header[header_index] += ", ";
+                                    header[header_index] += buf;
+                                }
+                                else
+                                {
+#if defined(ENABLE_DEBUG)
+                                    // We have more fields than expected, just ignore the extra fields but increase the header_index to avoid overwrite the previous fields
+                                    IMAPBase::setDebug(imap_ctx, "Unexpected envelope address: " + buf, true);
+#endif
+                                }
+
                                 addr_index = 0;
                             }
                         }
