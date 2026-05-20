@@ -256,7 +256,7 @@ Copyright © 2026 Suwatchai K (Mobizt).
 - **Payment methods:** GitHub Sponsors or Buy Me a Coffee.
 - **Contact:** `k_suwatchai@hotmail.com` with payment confirmation.
 
-See [LICENSE](LICENSE) for full terms and [COMMERCIAL_LICENSE.txt](COMMERCIAL_LICENSE.txt) for commercial license details.
+See [LICENSE](LICENSE) for full terms.
 
 ---
 
