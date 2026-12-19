@@ -170,6 +170,16 @@ namespace ReadyMailIMAP
             return true;
         }
 
+        void setAuthenticated(imap_function_return_code &ret)
+        {
+            imap_ctx->server_status->authenticated = true;
+            exitState(ret, imap_ctx->options.processing);
+            cState() = imap_state_prompt;
+#if defined(ENABLE_DEBUG)
+            setDebugState(imap_state_auth_plain, "The client is authenticated successfully\n");
+#endif
+        }
+
         bool sendId()
         {
             String buf;
@@ -283,19 +293,18 @@ namespace ReadyMailIMAP
             case imap_state_auth_xoauth2:
             case imap_state_auth_plain:
                 if (ret == function_return_success)
-                    sendId();
+                {
+                    // Send ID only when the server advertises the ID capability.
+                    if (imap_ctx->feature_caps[imap_read_cap_id])
+                        sendId();
+                    else
+                        setAuthenticated(ret);
+                }
                 break;
 
             case imap_state_id:
                 if (ret == function_return_success)
-                {
-                    imap_ctx->server_status->authenticated = true;
-                    exitState(ret, imap_ctx->options.processing);
-                    cState() = imap_state_prompt;
-#if defined(ENABLE_DEBUG)
-                    setDebugState(imap_state_auth_plain, "The client is authenticated successfully\n");
-#endif
-                }
+                    setAuthenticated(ret);
                 break;
 
             default:

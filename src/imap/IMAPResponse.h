@@ -63,8 +63,15 @@ namespace ReadyMailIMAP
 
                 if (cType() == imap_response_bad || cType() == imap_response_no)
                 {
-                    cCode() = function_return_failure;
-                    setError(imap_ctx, __func__, IMAP_ERROR_RESPONSE, imap_ctx->status->text);
+                    // The ID command (RFC 2971) is optional and is sent after the login succeeded,
+                    // its rejection should not fail the authentication.
+                    if (cState() == imap_state_id)
+                        cCode() = function_return_success;
+                    else
+                    {
+                        cCode() = function_return_failure;
+                        setError(imap_ctx, __func__, IMAP_ERROR_RESPONSE, imap_ctx->status->text);
+                    }
                 }
 
                 if ((cState() == imap_state_fetch_envelope || cState() == imap_state_fetch_body_part) && line.indexOf(imap_ctx->tag) == 0 && !cMsg().exists)

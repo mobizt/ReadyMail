@@ -25,7 +25,7 @@
 #include "./core/ReadyCodec.h"
 #include "./core/Utils.h"
 
-#define READYMAIL_VERSION "0.4.2"
+#define READYMAIL_VERSION "0.4.3"
 #define READYMAIL_MAJORVERSION 0
 #define READYMAIL_MINORVERSION 4
 #define READYMAIL_PATCHVERSION 2
